@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyFavoriteAdopt - от художника, для потребителя</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-container">
+      <a href="#" class="brand" onclick="goToHome(event)">
+        <h1 class="brand-title">MyFavoriteAdopt</h1>
+        <p class="brand-tagline">от художника, для потребителя</p>
+      </a>
+      
+      <div class="header-actions">
+        <a href="#" class="btn btn-ghost" onclick="goToOrders(event)">
+          мои заказы
+        </a>
+        <button class="btn btn-primary" onclick="openLoginModal()">
+          <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+          </svg>
+          <span class="btn-text">Войти</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="navigation">
+    <div class="nav-container">
+      <ul class="nav-tabs">
+        <li>
+          <button class="nav-tab active" data-category="адопты" onclick="changeCategory('адопты')">
+            адопты
+          </button>
+        </li>
+        <li>
+          <button class="nav-tab" data-category="УСН'и" onclick="changeCategory('УСН\'и')">
+            УСН'и
+          </button>
+        </li>
+        <li>
+          <button class="nav-tab" data-category="Gach'і" onclick="changeCategory('Gach\'і')">
+            Gach'і
+          </button>
+        </li>
+        <li>
+          <button class="nav-tab" data-category="заказы" onclick="changeCategory('заказы')">
+            заказы
+          </button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main id="mainContent">
+    <!-- Featured Carousel Section -->
+    <section class="carousel-section" id="carouselSection">
+      <h2 class="section-title">вам стоит взглянуть!</h2>
+      
+      <div class="carousel-container">
+        <button class="carousel-button carousel-button-prev" onclick="moveCarousel(-1)" aria-label="Previous">
+          <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        
+        <div class="carousel-wrapper">
+          <div class="carousel-track" id="carouselTrack">
+            <!-- Carousel items will be populated by JavaScript -->
+          </div>
+        </div>
+        
+        <button class="carousel-button carousel-button-next" onclick="moveCarousel(1)" aria-label="Next">
+          <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Character Grid Section -->
+    <section class="grid-section" id="gridSection">
+      <div class="character-grid" id="characterGrid">
+        <!-- Character cards will be populated by JavaScript -->
+      </div>
+      <div class="empty-state hidden" id="emptyState">
+        <p class="empty-state-text">В этой категории пока нет адоптов</p>
+      </div>
+    </section>
+
+    <!-- Orders Page -->
+    <div class="orders-page" id="ordersPage">
+      <div class="orders-content">
+        <h2 class="orders-title">Мои заказы</h2>
+        <div class="empty-state">
+          <p class="empty-state-text">У вас пока нет заказов</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Login Modal -->
+  <div class="modal-overlay" id="loginModal" onclick="closeLoginModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">Вход в систему</h3>
+        <button class="modal-close" onclick="closeLoginModal()" aria-label="Close">
+          ×
+        </button>
+      </div>
+      <div class="modal-content">
+        <p>Функция входа в разработке</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Mock Data
+    const mockCharacters = [
+      {
+        id: '1',
+        imageUrl: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400&h=400&fit=crop',
+        artistNickname: 'АртХудожник_1',
+        price: 500,
+        category: 'адопты',
+        featured: true,
+      },
+      {
+        id: '2',
+        imageUrl: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&h=400&fit=crop',
+        artistNickname: 'Мастер_кисти',
+        price: 750,
+        category: 'адопты',
+        featured: true,
+      },
+      {
+        id: '3',
+        imageUrl: 'https://images.unsplash.com/photo-1561948955-570b270e7c36?w=400&h=400&fit=crop',
+        artistNickname: 'ЦветнойМир',
+        price: 600,
+        category: 'УСН\'и',
+        featured: true,
+      },
+      {
+        id: '4',
+        imageUrl: 'https://images.unsplash.com/photo-1548681528-6a5c45b66b42?w=400&h=400&fit=crop',
+        artistNickname: 'ЛунныйСвет',
+        price: 850,
+        category: 'адопты',
+        featured: true,
+      },
+      {
+        id: '5',
+        imageUrl: 'https://images.unsplash.com/photo-1529778873920-4da4926a72c2?w=400&h=400&fit=crop',
+        artistNickname: 'ЗвёздныйХудожник',
+        price: 450,
+        category: 'Gach\'і',
+        featured: true,
+      },
+      {
+        id: '6',
+        imageUrl: 'https://images.unsplash.com/photo-1574158622682-e40e69881006?w=400&h=400&fit=crop',
+        artistNickname: 'Радужный_дом',
+        price: 700,
+        category: 'адопты',
+      },
+      {
+        id: '7',
+        imageUrl: 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=400&h=400&fit=crop',
+        artistNickname: 'ПушистыйМир',
+        price: 550,
+        category: 'УСН\'и',
+      },
+      {
+        id: '8',
+        imageUrl: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?w=400&h=400&fit=crop',
+        artistNickname: 'АкварельКот',
+        price: 620,
+        category: 'адопты',
+      },
+      {
+        id: '9',
+        imageUrl: 'https://images.unsplash.com/photo-1573865526739-10c1de0e0b54?w=400&h=400&fit=crop',
+        artistNickname: 'ТеньЛуны',
+        price: 480,
+        category: 'Gach\'і',
+      },
+      {
+        id: '10',
+        imageUrl: 'https://images.unsplash.com/photo-1571566882372-1598d88abd90?w=400&h=400&fit=crop',
+        artistNickname: 'СолнечныйЛуч',
+        price: 720,
+        category: 'адопты',
+      },
+      {
+        id: '11',
+        imageUrl: 'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?w=400&h=400&fit=crop',
+        artistNickname: 'МистическийАрт',
+        price: 890,
+        category: 'УСН\'и',
+      },
+      {
+        id: '12',
+        imageUrl: 'https://images.unsplash.com/photo-1518288774672-b94e808873ff?w=400&h=400&fit=crop',
+        artistNickname: 'МагияЦвета',
+        price: 640,
+        category: 'Gach\'і',
+      },
+    ];
+
+    // State
+    let currentCategory = 'адопты';
+    let carouselPosition = 0;
+
+    // Create character card HTML
+    function createCharacterCard(character) {
+      return `
+        <div class="card">
+          <div class="card-image-wrapper">
+            <img src="${character.imageUrl}" alt="Character by ${character.artistNickname}" class="card-image">
+          </div>
+          <div class="card-content">
+            <p class="card-artist">
+              ник худ.: <span class="card-artist-name">${character.artistNickname}</span>
+            </p>
+            <p class="card-price">${character.price} ₽</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // Populate carousel
+    function populateCarousel() {
+      const carouselTrack = document.getElementById('carouselTrack');
+      const featuredCharacters = mockCharacters.filter(char => char.featured);
+      
+      carouselTrack.innerHTML = featuredCharacters.map(character => `
+        <div class="carousel-item">
+          ${createCharacterCard(character)}
+        </div>
+      `).join('');
+      
+      carouselPosition = 0;
+      updateCarousel();
+    }
+
+    // Update carousel position
+    function updateCarousel() {
+      const carouselTrack = document.getElementById('carouselTrack');
+      const items = carouselTrack.children;
+      
+      if (items.length === 0) return;
+      
+      // Calculate items per view based on screen size
+      let itemsPerView = 1;
+      if (window.innerWidth >= 1024) {
+        itemsPerView = 4;
+      } else if (window.innerWidth >= 768) {
+        itemsPerView = 3;
+      } else if (window.innerWidth >= 640) {
+        itemsPerView = 2;
+      }
+      
+      const maxPosition = Math.max(0, items.length - itemsPerView);
+      carouselPosition = Math.max(0, Math.min(carouselPosition, maxPosition));
+      
+      const itemWidth = 100 / itemsPerView;
+      const translateX = -(carouselPosition * itemWidth);
+      carouselTrack.style.transform = `translateX(${translateX}%)`;
+    }
+
+    // Move carousel
+    function moveCarousel(direction) {
+      carouselPosition += direction;
+      updateCarousel();
+    }
+
+    // Populate character grid
+    function populateGrid() {
+      const characterGrid = document.getElementById('characterGrid');
+      const emptyState = document.getElementById('emptyState');
+      
+      const filteredCharacters = mockCharacters.filter(
+        char => char.category === currentCategory
+      );
+      
+      if (filteredCharacters.length === 0) {
+        characterGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        characterGrid.innerHTML = filteredCharacters.map(createCharacterCard).join('');
+      }
+    }
+
+    // Change category
+    function changeCategory(category) {
+      currentCategory = category;
+      
+      // Update active tab
+      const tabs = document.querySelectorAll('.nav-tab');
+      tabs.forEach(tab => {
+        if (tab.getAttribute('data-category') === category) {
+          tab.classList.add('active');
+        } else {
+          tab.classList.remove('active');
+        }
+      });
+      
+      // Show/hide sections based on category
+      const carouselSection = document.getElementById('carouselSection');
+      const gridSection = document.getElementById('gridSection');
+      const ordersPage = document.getElementById('ordersPage');
+      
+      if (category === 'заказы') {
+        carouselSection.style.display = 'none';
+        gridSection.style.display = 'none';
+        ordersPage.classList.add('active');
+      } else {
+        carouselSection.style.display = 'block';
+        gridSection.style.display = 'block';
+        ordersPage.classList.remove('active');
+        populateGrid();
+      }
+    }
+
+    // Navigation functions
+    function goToHome(event) {
+      event.preventDefault();
+      changeCategory('адопты');
+    }
+
+    function goToOrders(event) {
+      event.preventDefault();
+      changeCategory('заказы');
+    }
+
+    // Modal functions
+    function openLoginModal() {
+      document.getElementById('loginModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLoginModal(event) {
+      if (!event || event.target === document.getElementById('loginModal')) {
+        document.getElementById('loginModal').classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    }
+
+    // Handle window resize for carousel
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(() => {
+        updateCarousel();
+      }, 250);
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      populateCarousel();
+      populateGrid();
+    });
+
+    // Keyboard navigation for modal
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeLoginModal();
+      }
+    });
+
+    // Touch support for carousel on mobile
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    const carouselContainer = document.querySelector('.carousel-container');
+    
+    carouselContainer.addEventListener('touchstart', (event) => {
+      touchStartX = event.changedTouches[0].screenX;
+    });
+
+    carouselContainer.addEventListener('touchend', (event) => {
+      touchEndX = event.changedTouches[0].screenX;
+      handleSwipe();
+    });
+
+    function handleSwipe() {
+      const swipeThreshold = 50;
+      if (touchEndX < touchStartX - swipeThreshold) {
+        moveCarousel(1);
+      }
+      if (touchEndX > touchStartX + swipeThreshold) {
+        moveCarousel(-1);
+      }
+    }
+  </script>
+</body>
+</html>
+
